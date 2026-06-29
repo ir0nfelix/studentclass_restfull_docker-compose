@@ -1,50 +1,6 @@
-version: '3.8'
-
-services:
-  db:
-    image: postgres:15-alpine
-    container_name: db
-    env_file:
-      - .env
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: backend
-    # Команда запуска перенесена из Dockerfile, хотя её можно оставить и там, 
-    # но в compose ее удобно переопределять.
-    command: sh -c "python manage.py migrate && python manage.py seed_db && python manage.py runserver 0.0.0.0:8000"
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env
-    environment:
-      # Прокидываем переменные из .env в те, что ожидает Django
-      - DB_NAME=${POSTGRES_DB}
-      - DB_USER=${POSTGRES_USER}
-      - DB_PASSWORD=${POSTGRES_PASSWORD}
-      - DB_HOST=${DB_HOST}
-      - DB_PORT=${DB_PORT}
-    depends_on:
-      - db
-    restart: unless-stopped
-
-  frontend:
-    image: nginx:alpine
-    container_name: frontend
-    ports:
-      - "80:80"  # Теперь всё (и фронт и бэк) доступно на 80 порту
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
-      # Подключаем наш кастомный конфиг
-      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - backend
-    restart: unless-stopped
-
-volumes:
-  postgres_data:
+# TODO: Напишите конфигурацию Docker Compose для запуска проекта.
+# Требования:
+# 1. Сервис db (PostgreSQL 15), использовать образ postgres:15-alpine.
+# 2. Сервис backend, собирается из ./backend, зависит от db, порты 8000:8000.
+# 3. Сервис frontend (Nginx), образ nginx:alpine, порты 80:80, монтирование ./frontend и nginx.conf.
+# 4. Прокинуть переменные окружения для подключения к БД (используйте .env файл).
